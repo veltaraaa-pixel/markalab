@@ -59,9 +59,10 @@ export default function KalaWidget() {
   const moduloRetell = useRef<Awaited<ReturnType<typeof cargarRetell>> | null>(null)
 
   // el boton de microfono solo existe si el navegador puede grabar y hay endpoint de voz
-  // Retell si esta configurado; si no, el modo voz por n8n; si ninguno, sin microfono
+  // Primero el modo voz por n8n (Kala recibe tu audio y contesta con audio);
+  // si no está configurado, la llamada de Retell; si ninguno, sin microfono
   useEffect(() => {
-    usaRetell.current = RETELL_CONFIGURADO && !!navigator.mediaDevices?.getUserMedia
+    usaRetell.current = !vozDisponible() && RETELL_CONFIGURADO && !!navigator.mediaDevices?.getUserMedia
     setConVoz(usaRetell.current || vozDisponible())
   }, [])
   const [esperaLarga, setEsperaLarga] = useState(false)
