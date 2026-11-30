@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
 import { motion, useSpring, useTransform } from 'framer-motion'
 import { ArrowRight, Calculator } from 'lucide-react'
+import { DIAGNOSTICO_URL } from '@/lib/contacto'
 
 function Numero({ valor, prefijo = '', sufijo = '' }: { valor: number; prefijo?: string; sufijo?: string }) {
   const s = useSpring(valor, { stiffness: 80, damping: 20 })
@@ -111,10 +111,10 @@ export default function CalculadoraIT() {
               />
             </div>
 
-            <Link href="/diagnostico" className="group btn-naranja w-full justify-center px-8 py-4 text-base">
+            <a href={DIAGNOSTICO_URL} target="_blank" rel="noopener noreferrer" className="group btn-naranja w-full justify-center px-8 py-4 text-base">
               Quiero mi plan de automatización
               <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
-            </Link>
+            </a>
             <p className="mt-4 text-center text-xs text-white/35">
               Estimación ilustrativa. En el diagnóstico calculamos el impacto real con tus datos.
             </p>

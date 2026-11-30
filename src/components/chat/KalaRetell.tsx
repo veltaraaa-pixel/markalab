@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { RetellClient } from 'retell-client-js-sdk'
 import type { WebCallSession, LiveCallUtterance, SessionHooks } from 'retell-client-js-sdk'
-import Kala from './KalaAvatar'
 
 /* ------------------------------------------------------------------ */
 /*  Modo voz con Retell                                                */
@@ -219,13 +218,16 @@ export default function KalaRetell({
   return (
     <div
       onClick={() => { llamada.startAudioPlayback().catch(() => {}) }}
-      className="absolute inset-0 z-10 flex flex-col items-center justify-between bg-[#1E2A4A] px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-8 text-white"
+      className="kala-rt-fondo absolute inset-0 z-10 flex flex-col items-center justify-between px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-8 text-white"
     >
-      <p className="text-xs uppercase tracking-[0.2em] text-white/45">{titulo}</p>
+      <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-white/45">{titulo}</p>
 
       <div className="flex flex-col items-center">
-        <div ref={anillo} className={`kala-rt-anillo kala-rt-${estado} relative grid h-44 w-44 place-items-center rounded-full`}>
-          <div className="grid h-36 w-36 place-items-center"><Kala detallada className="w-full" /></div>
+        {/* La Kala nueva (pose 3D al teléfono) dentro del anillo que late con su voz */}
+        <div ref={anillo} className={`kala-rt-anillo kala-rt-${estado} relative h-44 w-44 rounded-full`}>
+          <span className="kala-rt-halo" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/inicio/kala-telefono.webp" alt="Kala" className="kala-rt-pose" />
         </div>
         <p className="mt-6 min-h-[1.5rem] text-base font-semibold" aria-live="polite">{aviso || TEXTO[estado]}</p>
         <p className="mt-2 line-clamp-3 min-h-[3.75rem] max-w-[18rem] text-center text-sm text-white/60">{subtitulo}</p>
@@ -245,14 +247,26 @@ export default function KalaRetell({
         </button>
         <button
           type="button" onClick={colgar}
-          className="flex items-center gap-2 rounded-full bg-[#E8621A] px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-[#C4511A]"
+          className="flex items-center gap-2 rounded-full bg-[#E5484D] px-6 py-2.5 text-sm font-semibold transition-colors hover:bg-[#c93b40]"
         >
           Terminar
         </button>
       </div>
 
       <style jsx global>{`
+        .kala-rt-fondo{
+          background:
+            radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 78% 12%,#dfe6ff,transparent),
+            radial-gradient(1.4px 1.4px at 88% 64%,#fff,transparent),radial-gradient(1px 1px at 22% 78%,#ffe7d2,transparent),
+            radial-gradient(1px 1px at 55% 30%,#fff,transparent),radial-gradient(1.2px 1.2px at 35% 52%,#dfe6ff,transparent),
+            radial-gradient(ellipse 70% 45% at 50% 42%,rgba(232,98,26,.22),transparent 70%),
+            linear-gradient(#0B0C12,#121730 60%,#0B0C12);
+        }
         .kala-rt-anillo{ --nivel:0; }
+        .kala-rt-halo{ position:absolute; inset:-30%; border-radius:9999px; background:radial-gradient(circle,rgba(255,122,46,.35),transparent 65%); }
+        .kala-rt-pose{ position:absolute; left:50%; bottom:-6%; height:128%; width:auto; max-width:none; transform:translateX(-50%);
+          filter:drop-shadow(0 18px 24px rgba(0,0,0,.55)); animation:kala-rt-flota 4s ease-in-out infinite; }
+        @keyframes kala-rt-flota{ 50%{ transform:translateX(-50%) translateY(-6px) } }
         .kala-rt-anillo::before{
           content:""; position:absolute; inset:-6px; border-radius:9999px;
           border:3px solid #E8621A; opacity:.9;
@@ -263,7 +277,7 @@ export default function KalaRetell({
         .kala-rt-error::before{ opacity:.35; }
         @keyframes kala-rt-giro{ to{ transform:rotate(360deg) } }
         @keyframes kala-rt-respira{ 0%,100%{ transform:scale(1) } 50%{ transform:scale(1.04) } }
-        @media (prefers-reduced-motion:reduce){ .kala-rt-anillo::before{ animation:none !important; } }
+        @media (prefers-reduced-motion:reduce){ .kala-rt-anillo::before,.kala-rt-pose{ animation:none !important; } }
       `}</style>
     </div>
   )

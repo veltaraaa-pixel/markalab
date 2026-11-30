@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import './globals.css'
-import Navbar from '@/components/layout/Navbar'
-import Footer from '@/components/layout/Footer'
+import Encabezado from '@/components/marco/Encabezado'
+import Pie from '@/components/marco/Pie'
+import { archivo, mono } from './fuentes'
 import OcultarEnInicio from '@/components/layout/OcultarEnInicio'
 import WhatsAppBoton from '@/components/layout/WhatsAppBoton'
 import KalaWidget from '@/components/chat/KalaWidget'
@@ -65,7 +66,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang="es" className={`${archivo.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -76,12 +77,13 @@ export default function RootLayout({
         <link rel="icon" href="/favicon.ico" />
       </head>
       <body>
+        {/* El inicio trae su propio encabezado y pie; las demás páginas usan estos, con el mismo diseño */}
         <OcultarEnInicio>
-          <Navbar />
+          <Encabezado />
         </OcultarEnInicio>
         <main>{children}</main>
         <OcultarEnInicio>
-          <Footer />
+          <Pie />
         </OcultarEnInicio>
         <WhatsAppBoton />
         <KalaWidget />

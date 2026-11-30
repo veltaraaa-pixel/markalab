@@ -257,3 +257,15 @@
 /* v9.1 · rendimiento: capas propias para lo que se mueve con el scroll, así el navegador solo las desplaza sin volver a pintarlas */
 .cine .mundo > canvas,.cine #polvo,.cine #galaxia{transform:translateZ(0)}
 .cine .panel,.cine .escena,.cine .pie h2{will-change:transform,opacity}
+/* v9.3 · legibilidad: las letras chicas (mono) en blanco neón para que se lean sobre el fondo oscuro */
+.cine{--neon:#F7F5F0;--brillo:0 0 4px rgba(255,255,255,.55),0 0 12px rgba(190,210,255,.35)}
+.cine .mono{color:var(--neon);text-shadow:var(--brillo)}
+.cine .pie .sup,.cine .ficha .mono{opacity:1}
+/* las de la portada van con un brillo un poco más fuerte y un poco más grandes */
+.cine .nota,.cine .baja{font-size:.74rem;color:#fff;opacity:1;text-shadow:0 0 5px rgba(255,255,255,.85),0 0 14px rgba(200,220,255,.55),0 0 28px rgba(160,190,255,.3)}
+.cine .nota.i::before{background:#fff;box-shadow:0 0 6px rgba(255,255,255,.8)}
+.cine .baja::after{background:linear-gradient(#fff,transparent);box-shadow:0 0 6px rgba(255,255,255,.6)}
+/* en escritorio, la nota derecha se recorre para que no la tapen los botones de WhatsApp y Kala */
+@media (min-width:761px){.cine .nota.d{right:max(8.5rem,env(safe-area-inset-right,0px))}}
+/* dentro de los paneles claros (chat de WhatsApp) no lleva brillo */
+.cine .p-wa .mono{text-shadow:none}

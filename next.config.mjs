@@ -29,6 +29,21 @@ const nextConfig = {
 
   // Landing de Talleres: es un proyecto aparte (markalab-talleres) exportado
   // como estático en public/talleres/. Esta regla sirve su index.html en /talleres.
+  // v9.2 · el sitio quedó en una sola página de inicio: las páginas anteriores redirigen a su sección
+  // (así no se rompen enlaces viejos, anuncios ni lo que Google ya tenía guardado).
+  async redirects() {
+    return [
+      { source: '/servicios', destination: '/#servicios', permanent: true },
+      { source: '/nuestra-formula', destination: '/#servicios', permanent: true },
+      { source: '/contacto', destination: '/#contacto', permanent: true },
+      {
+        source: '/diagnostico',
+        destination: 'https://wa.me/525611232604?text=Hola%20MarkaLab%2C%20quiero%20agendar%20mi%20diagn%C3%B3stico%20gratuito.',
+        permanent: false,
+      },
+    ]
+  },
+
   async rewrites() {
     return [{ source: '/talleres', destination: '/talleres/index.html' }]
   },

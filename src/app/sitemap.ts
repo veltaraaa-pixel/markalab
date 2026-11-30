@@ -4,7 +4,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.markalab.com.mx
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // /demo/gracias no entra: es privada, detrás de la cookie.
-  const rutas = ['', '/servicios', '/nuestra-formula', '/demo', '/diagnostico', '/contacto', '/soluciones-it', '/talleres', '/aviso-de-privacidad']
+  const rutas = ['', '/demo', '/soluciones-it', '/talleres', '/aviso-de-privacidad']
 
   return rutas.map((ruta) => ({
     url: `${siteUrl}${ruta}`,

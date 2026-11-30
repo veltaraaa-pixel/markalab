@@ -1,10 +1,10 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
 import { motion, AnimatePresence, useReducedMotion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { ArrowRight, Sparkles, Terminal } from 'lucide-react'
 import { WHATSAPP_IT } from './data'
+import { DIAGNOSTICO_URL } from '@/lib/contacto'
 
 const palabras = ['vende 24/7', 'escala contigo', 'conecta todo', 'automatiza']
 
@@ -231,10 +231,10 @@ export default function ITHero() {
             transition={{ duration: 0.7, delay: 0.3 }}
             className="flex flex-col gap-4 sm:flex-row"
           >
-            <Link href="/diagnostico" className="group btn-naranja px-8 py-4 text-base shadow-lg shadow-[#E8621A]/30">
+            <a href={DIAGNOSTICO_URL} target="_blank" rel="noopener noreferrer" className="group btn-naranja px-8 py-4 text-base shadow-lg shadow-[#E8621A]/30">
               Agenda tu diagnóstico IT
               <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
-            </Link>
+            </a>
             <a href="#modulos" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-8 py-4 text-base font-semibold text-[#F0EBE3] transition-all hover:border-[#E8621A] hover:bg-white/5">
               Explorar módulos
             </a>

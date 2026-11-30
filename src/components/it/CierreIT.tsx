@@ -1,10 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowRight, Plus, Mail } from 'lucide-react'
 import { WHATSAPP_IT } from './data'
+import { DIAGNOSTICO_URL } from '@/lib/contacto'
 
 const preguntas = [
   {
@@ -106,10 +106,10 @@ export default function CierreIT() {
             hoja de ruta tecnológica priorizada por impacto en ventas.
           </p>
           <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            <Link href="/diagnostico" className="group btn-naranja px-9 py-4 text-base shadow-xl shadow-[#E8621A]/30">
+            <a href={DIAGNOSTICO_URL} target="_blank" rel="noopener noreferrer" className="group btn-naranja px-9 py-4 text-base shadow-xl shadow-[#E8621A]/30">
               Agenda tu diagnóstico IT
               <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
-            </Link>
+            </a>
             <a
               href={WHATSAPP_IT}
               target="_blank"

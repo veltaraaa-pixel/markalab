@@ -1,0 +1,59 @@
+/* Demo en vivo · diseño nuevo (mismo lenguaje que el inicio cinemático). Todo vive bajo .dm */
+.dm{--negro:#0B0C12;--carbon:#12141D;--hueso:#EDE8E0;--gris:#8E8F9A;--raya:rgba(237,232,224,.12);--acento:#E8621A;--brasa:#FF7A2E;--azul:#162039;
+  position:relative;background:var(--negro);color:var(--hueso);font-family:var(--f-archivo),'Archivo',ui-sans-serif,system-ui,sans-serif;overflow:clip;isolation:isolate}
+.dm .w{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));max-width:84rem;margin:0 auto}
+.dm .mono{font-family:var(--f-mono),'JetBrains Mono',ui-monospace,monospace;font-size:.66rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gris)}
+.dm .caps{font-stretch:66%;font-weight:300;text-transform:uppercase;letter-spacing:-.01em;line-height:.88;margin:0}
+.dm .boton{display:inline-flex;align-items:center;justify-content:center;gap:.7rem;background:var(--acento);color:#fff;border:0;cursor:pointer;border-radius:999px;padding:1rem 1.7rem;
+  font-family:var(--f-mono),monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;transition:transform .3s,background .3s,opacity .3s}
+.dm .boton:hover{background:var(--brasa);transform:translateY(-2px)}
+.dm .boton:disabled{opacity:.5;transform:none;cursor:default}
+.dm .boton.linea{background:transparent;border:1px solid rgba(237,232,224,.45)}
+.dm .boton.linea:hover{background:var(--hueso);color:var(--negro)}
+.dm .vidrio{background:rgba(18,22,38,.78);border:1px solid rgba(237,232,224,.1);border-radius:24px;box-shadow:0 40px 80px -40px rgba(0,0,0,.8)}
+
+/* Espacio de fondo: tres capas de estrellas dibujadas con CSS, movidas por la tarjeta de video (ligero) */
+.dm .espacio{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
+  background:radial-gradient(ellipse 55% 40% at 75% 18%,rgba(232,98,26,.16),transparent 70%),radial-gradient(ellipse 60% 50% at 15% 70%,rgba(70,90,190,.14),transparent 70%)}
+.dm .espacio i{position:absolute;left:0;top:-800px;width:100%;height:calc(100% + 800px);will-change:transform;animation:dm-baja linear infinite;
+  background-repeat:repeat;opacity:.9}
+.dm .espacio i:nth-child(1){background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 140px 90px,#dfe6ff,transparent),radial-gradient(1px 1px at 260px 200px,#fff3e4,transparent),radial-gradient(1px 1px at 90px 260px,#fff,transparent),radial-gradient(1px 1px at 330px 330px,#dfe6ff,transparent);background-size:380px 380px;--t:380px;animation-duration:90s;opacity:.55}
+.dm .espacio i:nth-child(2){background-image:radial-gradient(1.4px 1.4px at 60px 120px,#fff,transparent),radial-gradient(1.4px 1.4px at 300px 40px,#ffd9b8,transparent),radial-gradient(1.4px 1.4px at 210px 330px,#fff,transparent),radial-gradient(1.4px 1.4px at 470px 250px,#d6e2ff,transparent);background-size:540px 540px;--t:540px;animation-duration:80s;opacity:.7}
+.dm .espacio i:nth-child(3){background-image:radial-gradient(2px 2px at 150px 200px,#fff,transparent),radial-gradient(2px 2px at 620px 90px,#fff,transparent),radial-gradient(2px 2px at 420px 520px,#ffe7d2,transparent);background-size:760px 760px;--t:760px;animation-duration:70s;animation-name:dm-baja,dm-titila;animation-timing-function:linear,ease-in-out;animation-iteration-count:infinite,infinite;animation-direction:normal,alternate}
+.dm .espacio i:nth-child(3){animation-duration:70s,3.6s}
+@keyframes dm-baja{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,var(--t),0)}}
+@keyframes dm-titila{from{opacity:.45}to{opacity:.95}}
+
+/* Escena de Kala */
+.dm .escena{position:relative;display:grid;place-items:center;min-height:34rem}
+.dm .escena .halo{position:absolute;width:min(34rem,90%);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,122,46,.42),transparent 68%)}
+.dm .escena .sol{position:absolute;width:14rem;aspect-ratio:1;border-radius:50%;left:56%;top:58%;background:radial-gradient(circle,#FF8A3A,#E8501A 60%,transparent 62%);opacity:.55;filter:saturate(1.1)}
+.dm .kala{position:relative;height:min(30rem,62vh);width:auto;filter:drop-shadow(0 40px 45px rgba(0,0,0,.6));animation:dm-flota 4.5s ease-in-out infinite;will-change:transform}
+@keyframes dm-flota{50%{transform:translateY(-14px)}}
+.dm .mini-fono{position:absolute;right:0;bottom:2.5rem;width:15.5rem;padding:1.1rem 1.1rem 1.2rem;text-align:center;background:var(--azul);border-radius:26px;transform:rotate(4deg);box-shadow:0 30px 60px -25px rgba(0,0,0,.8)}
+.dm .aro{width:6.2rem;aspect-ratio:1;border-radius:50%;margin:.7rem auto .6rem;display:grid;place-items:center;position:relative;background:radial-gradient(circle,rgba(232,98,26,.3),transparent 68%)}
+.dm .aro::before,.dm .aro::after{content:"";position:absolute;inset:8%;border-radius:50%;border:2px solid var(--acento);animation:dm-aro 2.4s ease-out infinite}
+.dm .aro::after{animation-delay:1.2s}
+@keyframes dm-aro{to{transform:scale(1.45);opacity:0}}
+.dm .aro img{width:74%;position:relative}
+.dm .ondas{display:flex;gap:3px;justify-content:center;align-items:center;height:22px;margin-top:.5rem}
+.dm .ondas span{width:3px;border-radius:3px;background:var(--acento);height:30%;animation:dm-onda 1s ease-in-out infinite}
+.dm .ondas span:nth-child(2n){animation-delay:-.3s;background:var(--hueso)}.dm .ondas span:nth-child(3n){animation-delay:-.6s}
+@keyframes dm-onda{50%{height:100%}}
+
+/* Pasos */
+.dm .paso{padding:1.6rem;border-top:1px solid var(--raya)}
+.dm .paso b{display:block;font-weight:300;font-stretch:66%;font-size:3.4rem;line-height:1;color:var(--acento)}
+
+/* Formularios en oscuro */
+.dm .campo{width:100%;padding:.85rem 1rem;border-radius:14px;border:1px solid rgba(237,232,224,.14);background:rgba(255,255,255,.04);color:var(--hueso);font-size:.92rem;transition:border-color .25s,box-shadow .25s,background .25s}
+.dm .campo::placeholder{color:rgba(237,232,224,.3)}
+.dm .campo:focus{outline:none;border-color:var(--acento);box-shadow:0 0 0 3px rgba(232,98,26,.22);background:rgba(255,255,255,.06)}
+.dm label.etiqueta{display:block;margin-bottom:.4rem;font-size:.82rem;color:rgba(237,232,224,.8)}
+.dm .ayuda{margin-top:.35rem;font-size:.72rem;color:rgba(237,232,224,.42)}
+.dm .error{margin-top:.35rem;font-size:.75rem;color:#FF9A5C}
+
+@media (max-width:900px){.dm .escena{min-height:24rem}.dm .kala{height:min(22rem,46vh)}.dm .mini-fono{right:50%;transform:translateX(50%) rotate(3deg);bottom:-1rem;width:13.5rem}}
+@media (prefers-reduced-motion:reduce){.dm *{animation:none!important}}
+/* v9.3 · letras chicas en blanco neón (igual que el inicio) */
+.dm .mono{color:#F7F5F0;text-shadow:0 0 4px rgba(255,255,255,.55),0 0 12px rgba(190,210,255,.35)}

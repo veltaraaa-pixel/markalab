@@ -94,16 +94,16 @@ export default function Calendario({ valor, alElegir }: Props) {
           <button
             type="button" onClick={() => mover(-1)} disabled={mesMinimo}
             aria-label="Mes anterior"
-            className="grid h-8 w-8 place-items-center rounded-full text-azul-oscuro/60 transition-colors hover:bg-azul-oscuro/5 disabled:opacity-25"
+            className="grid h-8 w-8 place-items-center rounded-full text-[#EDE8E0]/60 transition-colors hover:bg-white/10 disabled:opacity-25"
           >
             <ChevronLeft size={18} />
           </button>
-          <p className="text-sm font-bold text-azul-oscuro">
+          <p className="text-sm font-bold text-[#EDE8E0]">
             {MESES[mes]} {anio}
           </p>
           <button
             type="button" onClick={() => mover(1)} aria-label="Mes siguiente"
-            className="grid h-8 w-8 place-items-center rounded-full text-azul-oscuro/60 transition-colors hover:bg-azul-oscuro/5"
+            className="grid h-8 w-8 place-items-center rounded-full text-[#EDE8E0]/60 transition-colors hover:bg-white/10"
           >
             <ChevronRight size={18} />
           </button>
@@ -111,7 +111,7 @@ export default function Calendario({ valor, alElegir }: Props) {
 
         <div className="mb-2 grid grid-cols-7 gap-1">
           {DIAS.map((d) => (
-            <span key={d} className="py-1 text-center text-[11px] font-medium text-azul-oscuro/40">
+            <span key={d} className="py-1 text-center text-[11px] font-medium text-[#EDE8E0]/40">
               {d}
             </span>
           ))}
@@ -132,8 +132,8 @@ export default function Calendario({ valor, alElegir }: Props) {
                 className={cn(
                   'aspect-square rounded-full text-sm transition-all',
                   elegido && 'bg-naranja font-bold text-white',
-                  !elegido && puede && 'text-azul-oscuro hover:bg-naranja/10',
-                  !puede && 'cursor-default text-azul-oscuro/20'
+                  !elegido && puede && 'text-[#EDE8E0] hover:bg-naranja/20',
+                  !puede && 'cursor-default text-[#EDE8E0]/20'
                 )}
               >
                 {dia}
@@ -142,25 +142,25 @@ export default function Calendario({ valor, alElegir }: Props) {
           })}
         </div>
 
-        <p className="mt-4 text-xs text-azul-oscuro/45">
+        <p className="mt-4 text-xs text-[#EDE8E0]/45">
           Horario de Ciudad de México. Lunes a viernes.
         </p>
       </div>
 
       {/* Horarios */}
       <div>
-        <p className="mb-3 text-sm font-bold text-azul-oscuro">
+        <p className="mb-3 text-sm font-bold text-[#EDE8E0]">
           {fecha ? 'Horarios disponibles' : 'Elige un día'}
         </p>
 
         {!fecha && (
-          <p className="text-xs leading-relaxed text-azul-oscuro/45">
+          <p className="text-xs leading-relaxed text-[#EDE8E0]/45">
             Selecciona una fecha en el calendario y aquí aparecen las horas libres.
           </p>
         )}
 
         {fecha && cargando && (
-          <p className="flex items-center gap-2 text-xs text-azul-oscuro/50">
+          <p className="flex items-center gap-2 text-xs text-[#EDE8E0]/50">
             <Loader2 size={14} className="animate-spin" /> Consultando…
           </p>
         )}
@@ -179,8 +179,8 @@ export default function Calendario({ valor, alElegir }: Props) {
                   className={cn(
                     'rounded-xl border px-3 py-2.5 text-sm transition-all',
                     elegido && 'border-naranja bg-naranja font-semibold text-white',
-                    !elegido && !tomado && 'border-azul-oscuro/12 text-azul-oscuro hover:border-naranja hover:text-naranja',
-                    tomado && 'cursor-default border-transparent bg-azul-oscuro/5 text-azul-oscuro/25 line-through'
+                    !elegido && !tomado && 'border-white/15 text-[#EDE8E0] hover:border-naranja hover:text-[#FF7A2E]',
+                    tomado && 'cursor-default border-transparent bg-white/[.03] text-[#EDE8E0]/25 line-through'
                   )}
                 >
                   {h}

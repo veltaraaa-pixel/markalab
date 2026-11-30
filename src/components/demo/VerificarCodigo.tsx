@@ -59,17 +59,17 @@ export default function VerificarCodigo({ correo, minutos, alVerificar, alVolver
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-      className="rounded-3xl bg-white p-6 text-center shadow-xl shadow-azul-oscuro/5 md:p-9"
+      className="vidrio p-6 text-center md:p-9"
     >
-      <div className="mx-auto mb-6 grid h-16 w-16 place-items-center rounded-full bg-naranja/10">
-        <MailCheck size={30} className="text-naranja" />
+      <div className="mx-auto mb-6 grid h-16 w-16 place-items-center rounded-full bg-[#E8621A]/15">
+        <MailCheck size={30} className="text-[#FF7A2E]" />
       </div>
 
-      <h2 className="text-2xl font-black leading-tight text-azul-oscuro md:text-3xl">
+      <h2 className="text-2xl font-medium leading-tight md:text-3xl">
         Revisa tu correo
       </h2>
-      <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-azul-oscuro/60">
-        Te mandamos un código de seis dígitos a <strong className="text-azul-oscuro">{correo}</strong>.
+      <p className="mx-auto mt-3 max-w-sm text-sm font-light leading-relaxed text-[#EDE8E0]/60">
+        Te mandamos un código de seis dígitos a <strong className="text-[#EDE8E0]">{correo}</strong>.
         Escríbelo aquí para entrar a la demostración.
       </p>
 
@@ -87,14 +87,14 @@ export default function VerificarCodigo({ correo, minutos, alVerificar, alVolver
         }}
         placeholder="______"
         aria-label="Código de seis dígitos"
-        className="mx-auto mt-8 block w-full max-w-xs rounded-2xl border-2 border-azul-oscuro/10 bg-crema px-4 py-4 text-center font-mono text-3xl tracking-[0.4em] text-azul-oscuro placeholder:text-azul-oscuro/20 focus:border-naranja focus:outline-none focus:ring-2 focus:ring-naranja/30"
+        className="campo mx-auto mt-8 block w-full max-w-xs !rounded-2xl !py-4 text-center font-mono !text-3xl tracking-[0.4em]"
       />
 
-      {error && <p className="mt-4 text-sm text-naranja-dark">{error}</p>}
+      {error && <p className="mt-4 text-sm text-[#FFB27A]">{error}</p>}
 
-      <p className="mt-4 text-xs text-azul-oscuro/45">
+      <p className="mt-4 text-xs text-[#EDE8E0]/45">
         {restante > 0
-          ? <>Vence en <span className="font-semibold text-azul-oscuro/70">{mm}:{ss}</span> y sirve una sola vez.</>
+          ? <>Vence en <span className="font-semibold text-[#EDE8E0]/80">{mm}:{ss}</span> y sirve una sola vez.</>
           : 'El código ya venció. Pide uno nuevo.'}
       </p>
 
@@ -102,7 +102,7 @@ export default function VerificarCodigo({ correo, minutos, alVerificar, alVolver
         type="button"
         onClick={() => verificar()}
         disabled={enviando || codigo.length !== 6}
-        className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-naranja px-6 py-3.5 font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-naranja-dark disabled:translate-y-0 disabled:opacity-40"
+        className="boton mt-6 w-full"
       >
         {enviando ? (
           <><Loader2 size={18} className="animate-spin" /> Verificando…</>
@@ -113,12 +113,12 @@ export default function VerificarCodigo({ correo, minutos, alVerificar, alVolver
 
       <button
         type="button" onClick={alVolver} disabled={enviando}
-        className="mx-auto mt-4 inline-flex items-center gap-1.5 text-xs text-azul-oscuro/50 transition-colors hover:text-naranja disabled:opacity-40"
+        className="mx-auto mt-4 inline-flex items-center gap-1.5 text-xs text-[#EDE8E0]/50 transition-colors hover:text-[#FF7A2E] disabled:opacity-40"
       >
         <RotateCcw size={13} /> Usar otro correo
       </button>
 
-      <p className="mt-6 text-xs leading-relaxed text-azul-oscuro/40">
+      <p className="mt-6 text-xs leading-relaxed text-[#EDE8E0]/40">
         ¿No llegó? Revisa la carpeta de no deseados. Si tampoco está ahí, escríbenos a
         marketing@markalab.com.mx.
       </p>

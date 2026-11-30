@@ -35,8 +35,7 @@ type Props = {
   enviando: boolean
 }
 
-const CAMPO =
-  'w-full px-4 py-3 rounded-xl border border-azul-oscuro/10 bg-white text-azul-oscuro text-sm placeholder:text-azul-oscuro/35 focus:outline-none focus:ring-2 focus:ring-naranja/40 focus:border-naranja transition-all'
+const CAMPO = 'campo' // estilos en demo.css
 
 export default function DemoFormulario({ alEnviar, error, enviando }: Props) {
   const {
@@ -47,25 +46,19 @@ export default function DemoFormulario({ alEnviar, error, enviando }: Props) {
 
   const Error = ({ campo }: { campo: keyof DatosDemo }) =>
     errors[campo] ? (
-      <p className="mt-1.5 text-xs text-naranja-dark">{errors[campo]?.message as string}</p>
+      <p className="error">{errors[campo]?.message as string}</p>
     ) : null
 
   return (
     <form
       onSubmit={handleSubmit(alEnviar)}
-      className="relative rounded-3xl bg-white p-6 shadow-xl shadow-azul-oscuro/5 md:p-8"
+      className="vidrio relative p-6 md:p-9"
     >
       <div className="mb-6">
-        <span className="mb-3 inline-block rounded-full bg-naranja/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.15em] text-naranja">
+        <span className="mono mb-4 inline-flex items-center gap-2 !text-[#FF7A2E]"><span className="h-1.5 w-1.5 rounded-full bg-[#E8621A]" />
           Desbloquea la demo
         </span>
-        <h2 className="text-2xl font-black leading-tight text-azul-oscuro md:text-3xl">
-          Déjanos tus datos y hablamos
-        </h2>
-        <p className="mt-2 text-sm text-azul-oscuro/60">
-          En cuanto los recibamos se desbloquea la demo. Kala, nuestra asistente, te va a preguntar
-          cómo trabaja tu empresa y después se pone en ese papel para que lo escuches.
-        </p>
+        <p className="text-sm font-light text-[#EDE8E0]/60">Cuatro datos y, si quieres, una nota de tu negocio. Con eso Kala sabe a quién le habla.</p>
       </div>
 
       {/* Trampa para bots: invisible y fuera del orden de tabulación */}
@@ -77,12 +70,12 @@ export default function DemoFormulario({ alEnviar, error, enviando }: Props) {
       <div className="space-y-4">
         <div className="grid gap-4 md:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-azul-oscuro">Nombre</label>
+            <label className="etiqueta">Nombre</label>
             <input className={CAMPO} placeholder="Jonathan Pérez" {...register('nombre')} />
             <Error campo="nombre" />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-azul-oscuro">Empresa</label>
+            <label className="etiqueta">Empresa</label>
             <input className={CAMPO} placeholder="Refacciones del Valle" {...register('empresa')} />
             <Error campo="empresa" />
           </div>
@@ -90,7 +83,7 @@ export default function DemoFormulario({ alEnviar, error, enviando }: Props) {
 
         <div className="grid gap-4 md:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-azul-oscuro">Correo</label>
+            <label className="etiqueta">Correo</label>
             <input className={CAMPO} type="email" placeholder="tu@empresa.com" {...register('correo')} />
             <Error campo="correo" />
           </div>
@@ -98,9 +91,9 @@ export default function DemoFormulario({ alEnviar, error, enviando }: Props) {
 
         <div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-azul-oscuro">Teléfono</label>
+            <label className="etiqueta">Teléfono</label>
             <input className={CAMPO} type="tel" placeholder="55 1234 5678" {...register('telefono')} />
-            <p className="mt-1.5 text-xs text-azul-oscuro/45">
+            <p className="ayuda">
               Para darte seguimiento. La demo es por aquí, no te vamos a marcar sin avisar.
             </p>
             <Error campo="telefono" />
@@ -108,7 +101,7 @@ export default function DemoFormulario({ alEnviar, error, enviando }: Props) {
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-azul-oscuro">
+          <label className="etiqueta">
             Nota: cuéntanos de tu negocio
           </label>
           <textarea
@@ -117,19 +110,19 @@ export default function DemoFormulario({ alEnviar, error, enviando }: Props) {
             placeholder="Vendemos mantenimiento preventivo para flotillas. Quiero ver cómo sonaría un agente que agende citas con empresas de 5 a 50 unidades."
             {...register('nota')}
           />
-          <p className="mt-1.5 text-xs text-azul-oscuro/45">
+          <p className="ayuda">
             Opcional, pero ayuda: si nos dices qué quieres que haga el agente, la demo arranca más rápido.
           </p>
           <Error campo="nota" />
         </div>
 
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-crema p-4">
+        <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[rgba(237,232,224,.1)] bg-white/[.03] p-4">
           <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-naranja" {...register('acepta')} />
-          <span className="text-xs leading-relaxed text-azul-oscuro/70">
+          <span className="text-xs leading-relaxed text-[#EDE8E0]/65">
             Acepto que MarkaLab use estos datos para contactarme y entiendo que la llamada de la
             demostración se sostiene con un agente de inteligencia artificial y queda grabada con
             fines de demostración y mejora del servicio. Consulta el{' '}
-            <a href="/aviso-de-privacidad" className="font-medium text-naranja hover:underline">
+            <a href="/aviso-de-privacidad" className="font-medium text-[#FF7A2E] hover:underline">
               aviso de privacidad
             </a>
             .
@@ -138,13 +131,13 @@ export default function DemoFormulario({ alEnviar, error, enviando }: Props) {
         <Error campo="acepta" />
 
         {error && (
-          <p className="rounded-xl bg-naranja/10 px-4 py-3 text-sm text-naranja-dark">{error}</p>
+          <p className="rounded-xl border border-[#E8621A]/30 bg-[#E8621A]/10 px-4 py-3 text-sm text-[#FFB27A]">{error}</p>
         )}
 
         <button
           type="submit"
           disabled={enviando}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-naranja px-6 py-3.5 font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-naranja-dark disabled:translate-y-0 disabled:opacity-60"
+          className="boton w-full"
         >
           {enviando ? (
             <>
@@ -157,7 +150,7 @@ export default function DemoFormulario({ alEnviar, error, enviando }: Props) {
           )}
         </button>
 
-        <p className="text-center text-xs text-azul-oscuro/40">
+        <p className="text-center text-xs text-[#EDE8E0]/40">
           Sin costo y sin compromiso. Dura entre cinco y siete minutos, y necesitas micrófono.
         </p>
       </div>
