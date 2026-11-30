@@ -22,13 +22,19 @@ export function iniciarCinematica(raiz, gsap, ScrollTrigger, Lenis) {
   };
   (function(){
   var quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var DPR = Math.min(devicePixelRatio || 1, 2);
-  function lienzo(c){ var r = c.getBoundingClientRect(); c.width = Math.max(1,r.width*DPR); c.height = Math.max(1,r.height*DPR); return c.getContext('2d') }
+  var DPR = Math.min(devicePixelRatio || 1, 1.25);
+  function lienzoNitido(c){ var d=Math.min(devicePixelRatio||1,2), r=c.getBoundingClientRect(); c.width=Math.max(1,Math.round(r.width*d)); c.height=Math.max(1,Math.round(r.height*d)); return c.getContext('2d') }
+  function lienzo(c){ var r = c.getBoundingClientRect(); c.width = Math.max(1,Math.round(r.width*DPR)); c.height = Math.max(1,Math.round(r.height*DPR)); return c.getContext('2d') }
   var CABEZA = document.querySelector('.wa-cab img').getAttribute('src');
 
   /* ---------- espacio del acto 1: estrellas que brillan y se mueven + cometas ---------- */
   var polvo = document.getElementById('polvo'), px = lienzo(polvo), motas = [], cometas = [], proxCometa = 1.2;
   var TINTES = ['255,255,255','255,244,228','200,222,255','255,214,180'];
+  // un punto y un halo por color, dibujados una sola vez
+  function hacerSprite(rgb, halo){ var c=document.createElement('canvas'); c.width=c.height=32; var x=c.getContext('2d'), g=x.createRadialGradient(16,16,0,16,16,16);
+    if (halo){ g.addColorStop(0,'rgba('+rgb+',1)'); g.addColorStop(1,'rgba('+rgb+',0)') } else { g.addColorStop(0,'rgba('+rgb+',1)'); g.addColorStop(.45,'rgba('+rgb+',1)'); g.addColorStop(.6,'rgba('+rgb+',0)') }
+    x.fillStyle=g; x.fillRect(0,0,32,32); return c }
+  var PUNTO={}, HALO={}; TINTES.forEach(function(c){ PUNTO[c]=hacerSprite(c,false); HALO[c]=hacerSprite(c,true) });
   for (var i=0;i<220;i++){ var capa = Math.random(); motas.push({x:Math.random(), y:Math.random(), z:capa,
     r:.45+capa*capa*1.7, v:.004+capa*.022, f:Math.random()*6, tw:.6+Math.random()*2.2, c:TINTES[(Math.random()*TINTES.length)|0]}) }
   function nuevoCometa(W,H){
@@ -39,21 +45,16 @@ export function iniciarCinematica(raiz, gsap, ScrollTrigger, Lenis) {
   var tPrev = 0;
   function pintarPolvo(t){
     var W=polvo.width, H=polvo.height, dt=Math.min(.05, t-tPrev); tPrev=t; px.clearRect(0,0,W,H);
-    var neb = px.createRadialGradient(W*.5,H*.45,0,W*.5,H*.45,Math.max(W,H)*.6);
-    neb.addColorStop(0,'rgba(60,80,160,.06)'); neb.addColorStop(.5,'rgba(110,60,140,.025)'); neb.addColorStop(1,'rgba(0,0,0,0)');
-    px.fillStyle=neb; px.fillRect(0,0,W,H);
     motas.forEach(function(m){
       var x=((m.x - t*m.v*.25)%1+1)%1*W, y=((m.y + Math.sin(t*.05+m.f)*.004*m.z + t*m.v*.06)%1+1)%1*H;
       var b=.6+.4*Math.pow(.5+.5*Math.sin(t*m.tw*.6+m.f),2), r=m.r*DPR;
-      px.fillStyle='rgba('+m.c+','+(.18+.5*b*(.35+.65*m.z))+')';
-      px.beginPath(); px.arc(x,y,r,0,7); px.fill();
+      px.globalAlpha=.18+.5*b*(.35+.65*m.z); var d=r*2.2; px.drawImage(PUNTO[m.c],x-d,y-d,d*2,d*2);
       if (m.z>.85){                                  // las más cercanas: halo y destello en cruz
-        var g=px.createRadialGradient(x,y,0,x,y,r*4); g.addColorStop(0,'rgba('+m.c+','+(.22*b)+')'); g.addColorStop(1,'rgba('+m.c+',0)');
-        px.fillStyle=g; px.beginPath(); px.arc(x,y,r*4,0,7); px.fill();
-        if (m.z>.97){ px.strokeStyle='rgba('+m.c+','+(.2*b)+')'; px.lineWidth=.6*DPR; px.beginPath();
-          px.moveTo(x-r*5*b,y); px.lineTo(x+r*5*b,y); px.moveTo(x,y-r*5*b); px.lineTo(x,y+r*5*b); px.stroke() }
+        px.globalAlpha=.22*b; px.drawImage(HALO[m.c],x-r*4,y-r*4,r*8,r*8);
+        if (m.z>.97){ px.globalAlpha=.2*b; px.fillStyle='rgb('+m.c+')'; var l=r*5*b, g=.3*DPR; px.fillRect(x-l,y-g,l*2,g*2); px.fillRect(x-g,y-l,g*2,l*2) }
       }
     });
+    px.globalAlpha=1;
     if (t>proxCometa){ nuevoCometa(W,H); proxCometa = t + 4 + Math.random()*5 }
     cometas = cometas.filter(function(c){
       c.vida+=dt; c.x+=c.vx*dt; c.y+=c.vy*dt; var a=Math.sin(Math.min(1,c.vida/c.dur)*Math.PI);
@@ -85,23 +86,34 @@ export function iniciarCinematica(raiz, gsap, ScrollTrigger, Lenis) {
     for (var k2=0;k2<360;k2++){ var d2=.12+Math.random()*.85; polvoG.push({d:d2, a:Math.random()*Math.PI*2, s:20+Math.random()*40, al:.035+Math.random()*.05}) }
     for (var m=0;m<170;m++) fondoG.push({x:Math.random(), y:Math.random(), r:.4+Math.random()*1.1, f:Math.random()*6, c: Math.random()<.45 ? '255,214,140' : '225,232,255'});
   })();
+  // v9.1 · rendimiento: el polvo luminoso se dibuja una vez (de frente) en tres anillos que solo se rotan e inclinan;
+  // las estrellas siguen siendo puntos nítidos, agrupadas por color para pintarlas rápido.
+  var capasG = null, tamG = '', grupos = null;
+  function prepararGalaxia(W,H,R){
+    var S=Math.ceil(R*2.3), m=S/2; tamG=W+'x'+H;
+    var cortes=[[0,.34],[.34,.62],[.62,2]];
+    capasG = cortes.map(function(cr){
+      var c=document.createElement('canvas'); c.width=c.height=S; var x=c.getContext('2d'); x.globalCompositeOperation='lighter';
+      polvoG.forEach(function(p){ if (p.d<cr[0]||p.d>=cr[1]) return; var z=p.s*DPR*(R/700), px2=m+Math.cos(p.a)*p.d*R, py2=m+Math.sin(p.a)*p.d*R;
+        x.globalAlpha=p.al; x.drawImage(SPR.disco,px2-z,py2-z*1.6,z*2,z*3.2) });
+      return c });
+    if (!grupos){ grupos={}; estrellasG.forEach(function(s){ (grupos[s.c]=grupos[s.c]||[]).push(s) }) }
+  }
   function pintarGalaxia(t){
     var W=gal.width, H=gal.height; gx.clearRect(0,0,W,H);
-    fondoG.forEach(function(s){ gx.fillStyle='rgba('+s.c+','+(.22+.18*Math.sin(t*.5+s.f))+')'; gx.beginPath(); gx.arc(s.x*W,s.y*H,s.r*DPR,0,7); gx.fill() });
     var ancho = W<700*DPR, cx=W*.5, cy=H*(ancho?.62:.6), R=ancho ? W*.62 : Math.min(W*.4, H*1.1), incl=.27, rot=ancho?.5:.42, cr=Math.cos(rot), sr=Math.sin(rot);
-    function pos(a,rr){ var x=Math.cos(a)*rr, y=Math.sin(a)*rr*incl; return [cx+x*cr-y*sr, cy+x*sr+y*cr] }
-    var giro = t*.012;                                   // giro muy lento
-    gx.globalCompositeOperation='lighter';
-    polvoG.forEach(function(p){ var q=pos(p.a+giro/(.4+p.d), p.d*R), z=p.s*DPR*(R/700);
-      gx.globalAlpha=p.al; gx.save(); gx.translate(q[0],q[1]); gx.rotate(rot); gx.drawImage(SPR.disco,-z,-z*.45,z*2,z*.9); gx.restore() });
-    estrellasG.forEach(function(s){ var q=pos(s.a+giro/(.4+s.d), s.d*R), r=s.r*DPR;
-      gx.globalAlpha=s.al*(.85+.15*Math.sin(t*.8+s.f)); gx.fillStyle='rgb('+s.c+')'; gx.fillRect(q[0]-r/2,q[1]-r/2,r,r) });
+    if (!capasG || tamG!==W+'x'+H) prepararGalaxia(W,H,R);
+    fondoG.forEach(function(s){ gx.globalAlpha=.22+.18*Math.sin(t*.5+s.f); gx.fillStyle='rgb('+s.c+')'; var r=s.r*DPR; gx.fillRect(s.x*W-r/2,s.y*H-r/2,r,r) });
+    var giro = t*.012, vel=[1/.55, 1/.88, 1/1.15];          // giro muy lento
+    gx.globalCompositeOperation='lighter'; gx.globalAlpha=1;
+    capasG.forEach(function(c,i){ var S=c.width; gx.save(); gx.translate(cx,cy); gx.rotate(rot); gx.scale(1,incl); gx.rotate(giro*vel[i]); gx.drawImage(c,-S/2,-S/2); gx.restore() });
+    for (var col in grupos){ gx.fillStyle='rgb('+col+')'; var g=grupos[col];
+      for (var n=0;n<g.length;n++){ var s=g[n], a=s.a+giro/(.4+s.d), rr=s.d*R, x=Math.cos(a)*rr, y=Math.sin(a)*rr*incl, r=s.r*DPR;
+        gx.globalAlpha=s.al*(.85+.15*Math.sin(t*.8+s.f)); gx.fillRect(cx+x*cr-y*sr-r/2, cy+x*sr+y*cr-r/2, r, r) } }
     gx.globalAlpha=.55; var nz=R*.2; gx.save(); gx.translate(cx,cy); gx.rotate(rot); gx.drawImage(SPR.nucleo,-nz,-nz*.55,nz*2,nz*1.1); gx.restore();
     gx.globalAlpha=.8; var bz=R*.035; gx.drawImage(SPR.nucleo,cx-bz,cy-bz,bz*2,bz*2);
-    // galaxia satélite pequeña, como en la foto
     var sx=cx+R*.55*Math.cos(rot-1.25), sy=cy+R*.55*Math.sin(rot-1.25), sz=R*.045; gx.globalAlpha=.45; gx.drawImage(SPR.sat,sx-sz,sy-sz*.7,sz*2,sz*1.4);
     gx.globalAlpha=1; gx.globalCompositeOperation='source-over';
-    // franjas de polvo oscuro entre los anillos
     gx.save(); gx.translate(cx,cy); gx.rotate(rot); gx.scale(1,incl);
     [.41,.6,.77].forEach(function(k,i){ gx.beginPath(); gx.arc(0,0,R*k,0,7); gx.strokeStyle='rgba(5,6,12,'+(.28-.05*i)+')'; gx.lineWidth=R*.035; gx.stroke() });
     gx.restore();
@@ -113,7 +125,7 @@ export function iniciarCinematica(raiz, gsap, ScrollTrigger, Lenis) {
     voz: function(x,W,H,t){
       for (var c=0;c<6;c++){ var base=H*(.56+c*.085), amp=H*(.05+c*.012);
         x.beginPath(); x.moveTo(0,H);
-        for (var p=0;p<=W;p+=8){ var u=p/W; x.lineTo(p, base - Math.abs(Math.sin(u*(5+c*1.7)+t*(.5+c*.12)+c))*amp*(.5+.5*Math.sin(u*2.3+t*.3+c*2)) - Math.sin(u*40+t*3+c)*amp*.06) }
+        for (var p=0;p<=W;p+=14){ var u=p/W; x.lineTo(p, base - Math.abs(Math.sin(u*(5+c*1.7)+t*(.5+c*.12)+c))*amp*(.5+.5*Math.sin(u*2.3+t*.3+c*2)) - Math.sin(u*40+t*3+c)*amp*.06) }
         x.lineTo(W,H); x.closePath();
         x.fillStyle='rgba('+(120-c*18)+','+(34-c*4)+','+(18+c*2)+','+(.55+c*.08)+')'; x.fill();
         x.strokeStyle='rgba(255,150,90,'+(.35-c*.045)+')'; x.lineWidth=DPR; x.stroke() }
@@ -150,7 +162,7 @@ export function iniciarCinematica(raiz, gsap, ScrollTrigger, Lenis) {
   }
 
   /* ---------- onda de la llamada (panel LLAMA) ---------- */
-  var onda = document.getElementById('ondaVoz'), ox = lienzo(onda);
+  var onda = document.getElementById('ondaVoz'), ox = lienzoNitido(onda);
   function pintarOnda(t){
     var W=onda.width, H=onda.height; ox.clearRect(0,0,W,H);
     [[1,'rgba(237,232,224,.22)',1],[1.7,'rgba(237,232,224,.45)',1],[2.6,'#E8621A',1.8]].forEach(function(o,i){
@@ -159,15 +171,19 @@ export function iniciarCinematica(raiz, gsap, ScrollTrigger, Lenis) {
         var y=H/2 + Math.sin(u*9*o[0] + t*(1+i*.4)*2) * Math.sin(u*3 + t*1.4) * H*.4 * env; p?ox.lineTo(p,y):ox.moveTo(p,y) }
       ox.stroke() });
   }
-  onResize(function(){ px = lienzo(polvo); gx = lienzo(gal); ox = lienzo(onda); lienzos.forEach(function(l){ l.x = lienzo(l.c) }) });
+  onResize(function(){ px = lienzo(polvo); gx = lienzo(gal); ox = lienzoNitido(onda); lienzos.forEach(function(l){ l.x = lienzo(l.c) }) });
 
+  // visibilidad por observador (no obliga al navegador a recalcular el diseño en cada cuadro)
+  var visto = new WeakMap(), vigia = IO(function(es){ es.forEach(function(e){ visto.set(e.target, e.isIntersecting) }) }, {rootMargin:'60px 0px'});
+  [polvo, onda, gal].concat(lienzos.map(function(l){ return l.c })).forEach(function(c){ visto.set(c, false); vigia.observe(c) });
+  function enPantalla(el){ return visto.get(el) === true }
   var t0 = performance.now();
   function cuadro(ahora){
     var t = (ahora - t0)/1000;
-    if (scrollY < innerHeight*2.6) pintarPolvo(t);
-    pintarOnda(t);
-    if (galVer) pintarGalaxia(t);
-    lienzos.forEach(function(l){ if (!l.ver) return; l.x.clearRect(0,0,l.c.width,l.c.height); escenas[l.m](l.x, l.c.width, l.c.height, t, l.s) });
+    if (enPantalla(polvo)) pintarPolvo(t);
+    if (enPantalla(onda) && onda.parentNode.style.visibility!=='hidden') pintarOnda(t);
+    if (enPantalla(gal)) pintarGalaxia(t);
+    lienzos.forEach(function(l){ if (!enPantalla(l.c)) return; l.x.clearRect(0,0,l.c.width,l.c.height); escenas[l.m](l.x, l.c.width, l.c.height, t, l.s) });
     if (!quieto) requestAnimationFrame(cuadro);
   }
   cuadro(t0);
@@ -307,7 +323,7 @@ export function iniciarCinematica(raiz, gsap, ScrollTrigger, Lenis) {
   ctx = gsap.context(function(){
 
   if (matchMedia('(pointer:fine)').matches){
-    lenis = new Lenis({lerp:.09}); lenis.on('scroll', ScrollTrigger.update);
+    lenis = new Lenis({lerp:.16, wheelMultiplier:1}); lenis.on('scroll', ScrollTrigger.update);
     tick = function(t){ lenis.raf(t*1000) }; gsap.ticker.add(tick); gsap.ticker.lagSmoothing(0);
   }
 
@@ -321,7 +337,7 @@ export function iniciarCinematica(raiz, gsap, ScrollTrigger, Lenis) {
   if (estrecho) gsap.set('#k1', {'--ks':2.1});
   gsap.set('#k2', {xPercent:105}); gsap.set('#k3', {xPercent:-105});
   gsap.set('.k figcaption', {opacity:0, y:14});
-  gsap.timeline({scrollTrigger:{trigger:'#acto1', start:'top top', end:'+=170%', pin:true, scrub:.8}})
+  gsap.timeline({scrollTrigger:{trigger:'#acto1', start:'top top', end:'+=170%', pin:true, scrub:.35}})
     .to('#pal1', estrecho ? {yPercent:-80, opacity:0, ease:'none'} : {xPercent:-70, opacity:0, ease:'none'}, 0)
     .to('#pal2', estrecho ? {yPercent:80, opacity:0, ease:'none'} : {xPercent:70, opacity:0, ease:'none'}, 0)
     .to(['.nota','.baja'], {opacity:0, ease:'none', duration:.25}, 0)
@@ -337,10 +353,10 @@ export function iniciarCinematica(raiz, gsap, ScrollTrigger, Lenis) {
   gsap.utils.toArray('.mundo').forEach(function(m){
     var kg=m.querySelector('.kg'), kc=m.querySelector('.kc'), panel=m.querySelector('.panel'), ficha=m.querySelector('.ficha p');
     gsap.to(kg, {y:-12, duration:3.2, ease:'sine.inOut', repeat:-1, yoyo:true});
-    gsap.from(m.querySelector('h2'), {yPercent:55, opacity:0, ease:'power3.out', scrollTrigger:{trigger:m, start:'top 70%', end:'top 15%', scrub:.6}});
-    gsap.from([m.querySelector('.dolor'), m.querySelector('.ficha')], {y:36, opacity:0, ease:'power2.out', scrollTrigger:{trigger:m, start:'top 55%', end:'top 5%', scrub:.6}});
-    gsap.from(m.querySelector('.escena'), {scale:.8, opacity:0, ease:'power2.out', scrollTrigger:{trigger:m, start:'top 80%', end:'top 10%', scrub:.6}});
-    var tl = gsap.timeline({scrollTrigger:{trigger:m, start:'top top', end:'+=130%', pin:true, scrub:.7,
+    gsap.from(m.querySelector('h2'), {yPercent:55, opacity:0, ease:'power3.out', scrollTrigger:{trigger:m, start:'top 70%', end:'top 15%', scrub:.3}});
+    gsap.from([m.querySelector('.dolor'), m.querySelector('.ficha')], {y:36, opacity:0, ease:'power2.out', scrollTrigger:{trigger:m, start:'top 55%', end:'top 5%', scrub:.3}});
+    gsap.from(m.querySelector('.escena'), {scale:.8, opacity:0, ease:'power2.out', scrollTrigger:{trigger:m, start:'top 80%', end:'top 10%', scrub:.3}});
+    var tl = gsap.timeline({scrollTrigger:{trigger:m, start:'top top', end:'+=130%', pin:true, scrub:.35,
       onUpdate:function(s){ if (m.dataset.m==='chat' && s.progress>.3) iniciarChat() }}});
     tl.to({}, {duration:.22});
     if (medio){
@@ -365,15 +381,15 @@ export function iniciarCinematica(raiz, gsap, ScrollTrigger, Lenis) {
   /* manifiesto, medidas, demo, pie */
   ScrollTrigger.create({trigger:mani, start:'top 80%', end:'bottom 45%', scrub:true, onUpdate:function(s){
     var n = Math.round(s.progress*palabras.length); palabras.forEach(function(p,i){ p.classList.toggle('on', i<n) }) }});
-  gsap.from('.m', {y:70, opacity:0, stagger:.14, ease:'power3.out', scrollTrigger:{trigger:'.fila4', start:'top 88%', end:'top 45%', scrub:.8}});
+  gsap.from('.m', {y:70, opacity:0, stagger:.14, ease:'power3.out', scrollTrigger:{trigger:'.fila4', start:'top 88%', end:'top 45%', scrub:.35}});
   ScrollTrigger.create({trigger:'.fila4', start:'top 70%', once:true, onEnter:function(){
     gsap.to('.aguja', {rotation:300, svgOrigin:'50 50', duration:2.4, ease:'power2.inOut'});
     gsap.to('.llena', {attr:{width:function(i){ return [44,36,28][i] }}, duration:1.2, ease:'power2.out', stagger:.2});
     gsap.fromTo('.punto', {opacity:.2}, {opacity:1, duration:.4, stagger:.2, repeat:-1, yoyo:true});
     gsap.to('.palomita', {strokeDashoffset:0, duration:.9, delay:.6, ease:'power2.out'});
   }});
-  gsap.from('.fono', {y:110, rotate:12, opacity:0, ease:'power3.out', scrollTrigger:{trigger:'.demo', start:'top 70%', end:'top 20%', scrub:.8}});
-  gsap.from('.tarjeta', {x:-60, opacity:0, ease:'power3.out', scrollTrigger:{trigger:'.demo', start:'top 70%', end:'top 25%', scrub:.8}});
+  gsap.from('.fono', {y:110, rotate:12, opacity:0, ease:'power3.out', scrollTrigger:{trigger:'.demo', start:'top 70%', end:'top 20%', scrub:.35}});
+  gsap.from('.tarjeta', {x:-60, opacity:0, ease:'power3.out', scrollTrigger:{trigger:'.demo', start:'top 70%', end:'top 25%', scrub:.35}});
   gsap.from('.marca', {yPercent:40, ease:'none', scrollTrigger:{trigger:'footer', start:'top bottom', end:'bottom bottom', scrub:true}});
 
   }, raiz);
