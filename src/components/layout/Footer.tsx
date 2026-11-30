@@ -64,7 +64,7 @@ export default function Footer() {
                 <Instagram size={16} />
               </a>
               <a
-                href="https://www.facebook.com/profile.php?id=61575445052149"
+                href="https://www.facebook.com/profile.php?id=61594134230430&locale=es_LA"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"

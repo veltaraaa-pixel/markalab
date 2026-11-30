@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import './globals.css'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
+import OcultarEnInicio from '@/components/layout/OcultarEnInicio'
 import WhatsAppBoton from '@/components/layout/WhatsAppBoton'
 import KalaWidget from '@/components/chat/KalaWidget'
 import { Analytics } from '@vercel/analytics/next'
@@ -75,9 +76,13 @@ export default function RootLayout({
         <link rel="icon" href="/favicon.ico" />
       </head>
       <body>
-        <Navbar />
+        <OcultarEnInicio>
+          <Navbar />
+        </OcultarEnInicio>
         <main>{children}</main>
-        <Footer />
+        <OcultarEnInicio>
+          <Footer />
+        </OcultarEnInicio>
         <WhatsAppBoton />
         <KalaWidget />
         {/* Vercel Web Analytics: visitas y páginas vistas (se activa en el panel de Vercel) */}

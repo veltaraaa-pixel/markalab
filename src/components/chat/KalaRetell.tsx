@@ -6,25 +6,30 @@ import type { WebCallSession, LiveCallUtterance, SessionHooks } from 'retell-cli
 import Kala from './KalaAvatar'
 
 /* ------------------------------------------------------------------ */
-/*  Modo voz de Kala con Retell                                        */
+/*  Modo voz con Retell                                                */
 /*  Retell escucha, piensa y habla en flujo continuo, como una llamada.*/
-/*  Las decisiones de negocio siguen en n8n: Retell las pide como      */
-/*  funciones al webhook kala-retell.                                  */
+/*                                                                     */
+/*  Dos usos del mismo componente:                                     */
+/*  · Kala, la asistente del sitio (abrirLlamada)                      */
+/*  · la demo del Cold Caller (abrirLlamadaDemo), con su propio agente */
+/*    y los datos que el visitante acaba de dejar en el formulario     */
 /* ------------------------------------------------------------------ */
 
 const PUBLIC_KEY = process.env.NEXT_PUBLIC_RETELL_PUBLIC_KEY || ''
 const AGENT_ID = process.env.NEXT_PUBLIC_RETELL_AGENT_ID || ''
-// Agente de la demo del Cold Caller (/demo/gracias). Es distinto al de Kala del chat.
 const AGENT_DEMO_ID = process.env.NEXT_PUBLIC_RETELL_AGENT_DEMO_ID || ''
 
-export function retellDisponible() {
+function navegadorListo() {
   if (typeof window === 'undefined') return false
-  return !!PUBLIC_KEY && !!AGENT_ID && !!navigator.mediaDevices?.getUserMedia
+  return !!navigator.mediaDevices?.getUserMedia
+}
+
+export function retellDisponible() {
+  return navegadorListo() && !!PUBLIC_KEY && !!AGENT_ID
 }
 
 export function demoDisponible() {
-  if (typeof window === 'undefined') return false
-  return !!PUBLIC_KEY && !!AGENT_DEMO_ID && !!navigator.mediaDevices?.getUserMedia
+  return navegadorListo() && !!PUBLIC_KEY && !!AGENT_DEMO_ID
 }
 
 export type TurnoVoz = { rol: 'user' | 'agent'; texto: string }
@@ -41,67 +46,78 @@ type Puente = {
 }
 const puente: Puente = {}
 
+/* Retell puede fallar antes de que el componente alcance a montarse, y ese
+   evento se perdía: por eso la llamada se cerraba sola y sin explicación.
+   Ahora se guardan en cola y el componente los consume al montar. */
+type Evento = { tipo: keyof Puente; dato: unknown }
+let cola: Evento[] = []
+
+function emitir(tipo: keyof Puente, dato?: unknown) {
+  const fn = puente[tipo] as ((d: unknown) => void) | undefined
+  if (fn) fn(dato)
+  else cola.push({ tipo, dato })
+}
+
+export function vaciarCola() {
+  const pendientes = cola
+  cola = []
+  pendientes.forEach(({ tipo, dato }) => {
+    const fn = puente[tipo] as ((d: unknown) => void) | undefined
+    fn?.(dato)
+  })
+}
+
 let cliente: RetellClient | null = null
+
+function hooks(): SessionHooks {
+  return {
+    onStatus: (s) => emitir('estado', s),
+    onTranscript: (t) => emitir('transcript', t),
+    onAgentStartTalking: () => emitir('habla', true),
+    onAgentStopTalking: () => emitir('habla', false),
+    onAudio: (m) => emitir('audio', m),
+    onEnd: () => emitir('fin'),
+    onError: (e) => { console.error('[Kala] Retell devolvió un error:', e); emitir('error', e) },
+  }
+}
+
+function ahoraCDMX() {
+  return new Date().toLocaleString('es-MX', { timeZone: 'America/Mexico_City' })
+}
 
 /* Se llama DENTRO del toque al micrófono: los navegadores solo permiten
    abrir el micrófono y reproducir audio a partir de una acción del usuario. */
 export function abrirLlamada(sesion: string, token: string): WebCallSession {
   if (!cliente) cliente = new RetellClient({ key: PUBLIC_KEY })
-  const ahora = new Date().toLocaleString('es-MX', { timeZone: 'America/Mexico_City' })
-  const hooks: SessionHooks = {
-    onStatus: (s) => puente.estado?.(s),
-    onTranscript: (t) => puente.transcript?.(t),
-    onAgentStartTalking: () => puente.habla?.(true),
-    onAgentStopTalking: () => puente.habla?.(false),
-    onAudio: (m) => puente.audio?.(m),
-    onEnd: () => puente.fin?.(),
-    onError: (e) => puente.error?.(e),
-  }
   return cliente.createWebCall({
     agent_id: AGENT_ID,
-    // metadata solo la lee n8n; el modelo no la ve. Ahí viaja el token del cliente.
     metadata: { session_id: sesion, token, pagina: window.location.pathname },
-    // estas sí las ve el modelo: nada sensible
-    retell_llm_dynamic_variables: { pagina: window.location.pathname, fecha_hora: ahora },
+    retell_llm_dynamic_variables: { pagina: window.location.pathname, fecha_hora: ahoraCDMX() },
     transcript: true,
     audio: { emitRawAudioSamples: true },
-    hooks,
+    hooks: hooks(),
   })
 }
 
-function hooksDelPuente(): SessionHooks {
-  return {
-    onStatus: (s) => puente.estado?.(s),
-    onTranscript: (t) => puente.transcript?.(t),
-    onAgentStartTalking: () => puente.habla?.(true),
-    onAgentStopTalking: () => puente.habla?.(false),
-    onAudio: (m) => puente.audio?.(m),
-    onEnd: () => puente.fin?.(),
-    onError: (e) => puente.error?.(e),
-  }
-}
-
-/* Llamada de la demo del Cold Caller. Igual que abrirLlamada, se llama dentro
-   del clic del usuario. Los datos del prospecto van como variables dinámicas
-   para que el agente se ponga en el papel de su negocio. */
+/* Demo del Cold Caller. Las variables salen del formulario que la persona
+   acaba de llenar: Kala la saluda por su nombre y sabe de qué empresa es.
+   Lo demás (el giro, el papel que debe jugar) lo pregunta en la llamada. */
 export function abrirLlamadaDemo(
-  demoId: string,
-  datos: { name?: string; business?: string; nota?: string }
+  sesion: string,
+  variables: Record<string, string>
 ): WebCallSession {
   if (!cliente) cliente = new RetellClient({ key: PUBLIC_KEY })
-  const ahora = new Date().toLocaleString('es-MX', { timeZone: 'America/Mexico_City' })
+  const limpias: Record<string, string> = {}
+  Object.entries(variables).forEach(([clave, valor]) => {
+    limpias[clave] = String(valor ?? '').slice(0, 600)
+  })
   return cliente.createWebCall({
     agent_id: AGENT_DEMO_ID,
-    metadata: { demo_id: demoId, pagina: window.location.pathname },
-    retell_llm_dynamic_variables: {
-      name: datos.name || '',
-      business: datos.business || '',
-      nota: datos.nota || '',
-      fecha_hora: ahora,
-    },
+    metadata: { session_id: sesion, demo: 'cold_caller', pagina: window.location.pathname },
+    retell_llm_dynamic_variables: { ...limpias, fecha_hora: ahoraCDMX() },
     transcript: true,
     audio: { emitRawAudioSamples: true },
-    hooks: hooksDelPuente(),
+    hooks: hooks(),
   })
 }
 
@@ -110,13 +126,20 @@ type Estado = 'conectando' | 'escuchando' | 'hablando' | 'error'
 
 type Props = {
   llamada: WebCallSession
-  /** `motivo` llega solo si la llamada se cayó por un error. */
+  /** motivo llega con texto solo cuando la llamada se cayó por un error */
   alTerminar: (turnos: TurnoVoz[], motivo?: string) => void
+  /** Encabezado de la pantalla. Por omisión, el de Kala. */
   titulo?: string
+  /** Nombre que aparece en "X está hablando". */
   nombreAgente?: string
 }
 
-export default function KalaRetell({ llamada, alTerminar, titulo = 'Llamada con Kala', nombreAgente = 'Kala' }: Props) {
+export default function KalaRetell({
+  llamada,
+  alTerminar,
+  titulo = 'Llamada con Kala',
+  nombreAgente = 'Kala',
+}: Props) {
   const [estado, setEstado] = useState<Estado>('conectando')
   const [subtitulo, setSubtitulo] = useState('')
   const [aviso, setAviso] = useState('')
@@ -128,10 +151,12 @@ export default function KalaRetell({ llamada, alTerminar, titulo = 'Llamada con 
   const hablaPorEvento = useRef(false)
   const nivelSuave = useRef(0)
 
-  const terminar = (motivo?: string) => {
+  const motivo = useRef<string>('')
+
+  const terminar = () => {
     if (cerrado.current) return
     cerrado.current = true
-    alTerminar(turnos.current, motivo)
+    alTerminar(turnos.current, motivo.current || undefined)
   }
 
   useEffect(() => {
@@ -151,8 +176,6 @@ export default function KalaRetell({ llamada, alTerminar, titulo = 'Llamada con 
       setEstado(si ? 'hablando' : 'escuchando')
     }
     puente.audio = (muestras) => {
-      // el audio que llega es la voz de Kala: anima el anillo y, si el SDK no
-      // avisa cuándo habla, se deduce del volumen
       let s = 0
       for (let i = 0; i < muestras.length; i++) s += muestras[i] * muestras[i]
       const rms = Math.sqrt(s / Math.max(muestras.length, 1))
@@ -164,13 +187,11 @@ export default function KalaRetell({ llamada, alTerminar, titulo = 'Llamada con 
     puente.error = (e) => {
       const m = String(e?.message || '').toLowerCase()
       setEstado('error')
-      const texto = m.includes('permission') || m.includes('notallowed')
+      setAviso(m.includes('permission') || m.includes('notallowed')
         ? 'Necesito permiso para usar tu micrófono. Puedes darlo desde el candado de la barra de direcciones.'
-        : 'No pude conectar la llamada. Intenta de nuevo en un momento.'
-      setAviso(texto)
-      setTimeout(() => terminar(texto), 2600)
+        : 'No pude conectar la llamada. Intenta de nuevo en un momento.')
+      setTimeout(terminar, 2600)
     }
-    // si la llamada ya estaba en vivo antes de conectar el puente
     if (llamada.status === 'live') setEstado('escuchando')
     if (llamada.status === 'ended') terminar()
 
@@ -178,7 +199,6 @@ export default function KalaRetell({ llamada, alTerminar, titulo = 'Llamada con 
       Object.keys(puente).forEach((k) => { delete (puente as Record<string, unknown>)[k] })
       if (llamada.status !== 'ended') llamada.end().catch(() => {})
     }
-    // una sola vez por llamada
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
