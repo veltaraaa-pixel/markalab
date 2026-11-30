@@ -5,7 +5,6 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Lenis from 'lenis'
 import { MARCADO } from './marcado'
 import { iniciarCinematica } from './animaciones'
 import './cinematica.css'
@@ -16,7 +15,7 @@ export default function Cinematica({ fuentes }: { fuentes: string }) {
   useEffect(() => {
     const el = raiz.current
     if (!el) return
-    const limpiar = iniciarCinematica(el, gsap, ScrollTrigger, Lenis)
+    const limpiar = iniciarCinematica(el, gsap, ScrollTrigger, null)
     return () => {
       limpiar()
       el.innerHTML = MARCADO // deja el marcado como estaba (evita duplicar el diagrama si se vuelve a montar)

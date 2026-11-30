@@ -269,3 +269,7 @@
 @media (min-width:761px){.cine .nota.d{right:max(8.5rem,env(safe-area-inset-right,0px))}}
 /* dentro de los paneles claros (chat de WhatsApp) no lleva brillo */
 .cine .p-wa .mono{text-shadow:none}
+/* v9.4 · animaciones en pausa mientras su sección está fuera de pantalla */
+.cine .fuera *,.cine .fuera *::before,.cine .fuera *::after{animation-play-state:paused!important}
+/* celular: la nota de la portada más compacta para que no la tape el botón de WhatsApp */
+@media (max-width:760px){.cine .nota{font-size:.6rem;letter-spacing:.2em;padding-right:5.5rem}}
