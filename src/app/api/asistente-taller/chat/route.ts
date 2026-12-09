@@ -1,5 +1,5 @@
 /**
- * POST /api/asistente-taller/chat · v9.5
+ * POST /api/asistente-taller/chat · v9.6
  *
  * Solo con sesión válida. Recibe { mensaje, historial: [{ rol: 'user'|'asistente', texto }] },
  * lo reenvía al workflow de n8n (que llama a DeepSeek) y devuelve { respuesta }.
@@ -7,7 +7,7 @@
  */
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
-import { COOKIE, frenado, leerSesion, limpiar } from '@/lib/asistente-taller'
+import { COOKIE, frenado, leerSesion, limpiar, preguntarN8n } from '@/lib/asistente-taller'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -42,32 +42,8 @@ export async function POST(req: Request) {
     })
     .filter((m) => m.texto)
 
-  const url = process.env.N8N_ASISTENTE_TALLER_URL
-  const token = process.env.N8N_ASISTENTE_TALLER_TOKEN || ''
-  if (!url) {
-    console.error('[asistente-taller] Falta N8N_ASISTENTE_TALLER_URL')
-    return NextResponse.json({ ok: true, respuesta: RESPALDO, respaldo: true })
-  }
-
-  const corte = new AbortController()
-  const reloj = setTimeout(() => corte.abort(), 35_000)
-  try {
-    const r = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-markalab-token': token },
-      body: JSON.stringify({ session_id: sesion.sid, mensaje, historial, origen: 'landing_talleres' }),
-      signal: corte.signal,
-      cache: 'no-store',
-    })
-    const datos = await r.json().catch(() => ({}))
-    const item = Array.isArray(datos) ? datos[0] : datos
-    const respuesta = limpiar(item?.respuesta, 2000)
-    if (!r.ok || !respuesta) return NextResponse.json({ ok: true, respuesta: RESPALDO, respaldo: true })
-    return NextResponse.json({ ok: true, respuesta })
-  } catch (e) {
-    console.error('[asistente-taller] n8n no respondió', e)
-    return NextResponse.json({ ok: true, respuesta: RESPALDO, respaldo: true })
-  } finally {
-    clearTimeout(reloj)
-  }
+  const r = await preguntarN8n({ accion: 'chat', session_id: sesion.sid, usuario: sesion.u || '', mensaje, historial })
+  const respuesta = limpiar(r?.respuesta, 2000)
+  if (!respuesta) return NextResponse.json({ ok: true, respuesta: RESPALDO, respaldo: true })
+  return NextResponse.json({ ok: true, respuesta })
 }

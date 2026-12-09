@@ -1,27 +1,25 @@
 /**
- * Asistente de taller · demo privada (v9.5)
+ * Asistente de taller · demo privada (v9.6)
  *
  * La landing de talleres (/talleres) trae un chat con tema de WhatsApp. Para usarlo hay que
- * entrar con usuario y contraseña. Aquí vive todo lo del lado del servidor:
+ * entrar con usuario y contraseña.
  *
- *   - Las credenciales y los secretos salen de variables de entorno (nunca del código).
- *   - Al entrar se firma una cookie HttpOnly con HMAC: el navegador no puede fabricarla.
- *   - El chat se reenvía al workflow de n8n, que es quien llama a DeepSeek. La URL del
- *     webhook y su token tampoco llegan al navegador.
+ *   - Los usuarios viven en Supabase (markalab.demo_accesos, migración 015), con la contraseña
+ *     guardada como huella bcrypt. Quien valida es el workflow de n8n; el sitio solo pregunta.
+ *   - Al entrar, el sitio firma una cookie HttpOnly con HMAC: el navegador no puede fabricarla.
+ *   - La URL del webhook y su token nunca llegan al navegador.
  *
  * Variables (Vercel → Settings → Environment Variables, solo servidor):
- *   ASISTENTE_TALLER_USUARIO     usuario de la demo
- *   ASISTENTE_TALLER_CLAVE       contraseña de la demo
+ *   N8N_ASISTENTE_TALLER_URL     webhook del workflow "Asistente Taller · Demo WhatsApp v1.1"
+ *   N8N_ASISTENTE_TALLER_TOKEN   el mismo TOKEN que está en el nodo "[TALLER] Validar entrada"
  *   ASISTENTE_TALLER_SECRETO     texto largo al azar para firmar la sesión
- *   N8N_ASISTENTE_TALLER_URL     webhook del workflow "Asistente Taller · Demo WhatsApp"
- *   N8N_ASISTENTE_TALLER_TOKEN   el mismo TOKEN que está en el nodo "Validar entrada"
  */
 import { createHmac, randomBytes, timingSafeEqual } from 'crypto'
 
 export const COOKIE = 'ml_asistente_taller'
 export const DURACION_SEG = 2 * 60 * 60 // la sesión de demo dura 2 horas
 
-type Sesion = { sid: string; exp: number }
+type Sesion = { sid: string; exp: number; u?: string }
 
 const b64 = (s: string) => Buffer.from(s).toString('base64url')
 const desB64 = (s: string) => Buffer.from(s, 'base64url').toString('utf8')
@@ -33,32 +31,40 @@ function secreto() {
 
 /** ¿Están puestas las variables mínimas para que la demo funcione? */
 export function configurada() {
-  return Boolean(process.env.ASISTENTE_TALLER_USUARIO && process.env.ASISTENTE_TALLER_CLAVE && secreto())
+  return Boolean(process.env.N8N_ASISTENTE_TALLER_URL && process.env.N8N_ASISTENTE_TALLER_TOKEN && secreto())
 }
 
-/** Compara en tiempo constante para no dar pistas por cuánto tarda. */
-function igual(a: string, b: string) {
-  const ha = createHmac('sha256', 'cmp').update(a).digest()
-  const hb = createHmac('sha256', 'cmp').update(b).digest()
-  return timingSafeEqual(ha, hb)
-}
-
-export function credencialesValidas(usuario: string, clave: string) {
-  const u = process.env.ASISTENTE_TALLER_USUARIO || ''
-  const c = process.env.ASISTENTE_TALLER_CLAVE || ''
-  if (!u || !c) return false
-  // Se evalúan las dos siempre (sin cortocircuito).
-  const okU = igual(usuario.trim().toLowerCase(), u.trim().toLowerCase())
-  const okC = igual(clave, c)
-  return okU && okC
+/** Llama al workflow de n8n (acción 'entrar' o 'chat'). Devuelve el JSON o null si no contestó. */
+export async function preguntarN8n(cuerpo: Record<string, unknown>, ms = 35_000): Promise<Record<string, unknown> | null> {
+  const url = process.env.N8N_ASISTENTE_TALLER_URL
+  if (!url) return null
+  const corte = new AbortController()
+  const reloj = setTimeout(() => corte.abort(), ms)
+  try {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-markalab-token': process.env.N8N_ASISTENTE_TALLER_TOKEN || '' },
+      body: JSON.stringify({ ...cuerpo, origen: 'landing_talleres' }),
+      signal: corte.signal,
+      cache: 'no-store',
+    })
+    const datos = await r.json().catch(() => null)
+    const item = Array.isArray(datos) ? datos[0] : datos
+    return item && typeof item === 'object' ? (item as Record<string, unknown>) : null
+  } catch (e) {
+    console.error('[asistente-taller] n8n no respondió', e)
+    return null
+  } finally {
+    clearTimeout(reloj)
+  }
 }
 
 function firmar(datos: string) {
   return createHmac('sha256', secreto()).update(datos).digest('base64url')
 }
 
-export function crearSesion(): string {
-  const s: Sesion = { sid: randomBytes(12).toString('hex'), exp: Math.floor(Date.now() / 1000) + DURACION_SEG }
+export function crearSesion(usuario = ''): string {
+  const s: Sesion = { sid: randomBytes(12).toString('hex'), exp: Math.floor(Date.now() / 1000) + DURACION_SEG, u: usuario.slice(0, 60) }
   const datos = b64(JSON.stringify(s))
   return `${datos}.${firmar(datos)}`
 }
