@@ -1,5 +1,17 @@
 # Versiones · Landing Talleres
 
+## v2.6 · 9 de diciembre de 2026
+
+- Sección nueva **07 · Pruébalo** (`components/sections/AsistenteDemo.tsx`), después de Entrega y
+  fuera de la coreografía del coche: chat con la cara de WhatsApp (modo oscuro) donde el visitante
+  platica con el asistente de "Taller Bahía 04" (taller y orden de ejemplo).
+- Para entrar pide **usuario y contraseña**. La página no los conoce: los valida el sitio principal
+  en `/api/asistente-taller/entrar` y deja una cookie firmada (HttpOnly, 2 horas).
+- Las respuestas las genera **DeepSeek (deepseek-flash)** en el workflow de n8n
+  "MarkaLab · Asistente Taller · Demo WhatsApp v1.0", a través de `/api/asistente-taller/chat`.
+- Respuestas rápidas, "escribiendo…", palomitas azules, hora y *negritas* al estilo WhatsApp.
+- Botón **Probar asistente** en la barra superior ("Chat" en celular). Textos en `lib/content.ts` (ASISTENTE).
+
 ## v2.5 · 17 de noviembre de 2026
 
 - Vercel Web Analytics: script `/_vercel/insights/script.js` en `layout.tsx` (mide visitas a /talleres).

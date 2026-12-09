@@ -106,3 +106,24 @@ export const BRAND = {
   legal: 'Oscar Fernando Esperón Vallejo, bajo la marca MarkaLab',
   address: 'Jardines de la Montaña, Tlalpan, C.P. 14210, CDMX',
 };
+
+/**
+ * v2.6 · Demo del asistente de WhatsApp (sección 07). Pide usuario y contraseña;
+ * las respuestas las genera DeepSeek a través del workflow de n8n.
+ * El taller y la orden son de ejemplo.
+ */
+export const ASISTENTE = {
+  n: '07',
+  name: 'Pruébalo',
+  title: ['Escríbele.', 'Te contesta.'],
+  sub: 'Un asistente con IA que atiende el WhatsApp de tu taller a cualquier hora: agenda, informa cómo va el auto y cotiza.',
+  ideas: ['Agenda un servicio para tu auto', 'Pregunta cómo va la orden 4217', 'Pide el precio de un servicio de 40,000 km'],
+  acceso: 'Demo privada: entra con el usuario y la contraseña que te dio MarkaLab.',
+  taller: 'Taller Bahía 04',
+  bienvenida:
+    '¡Hola! 👋 Soy el asistente virtual de Taller Bahía 04. Puedo agendar tu servicio, decirte cómo va tu auto o darte un precio. ¿En qué te ayudo?',
+  aviso: 'Demo de MarkaLab: las respuestas las genera una IA y el taller es de ejemplo. No compartas datos personales reales.',
+  rapidas: ['Quiero agendar un servicio', '¿Cómo va la orden 4217?', '¿Cuánto cuesta el servicio de 40,000 km?', '¿Qué horario tienen?'],
+  /** Rutas del sitio principal (la landing vive en www.markalab.com.mx/talleres). */
+  api: '/api/asistente-taller',
+};

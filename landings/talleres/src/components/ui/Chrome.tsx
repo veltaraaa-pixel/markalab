@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef } from 'react';
 import { STAGES } from '@/lib/content';
-import { goToStage, scroller } from '@/lib/scroll';
+import { goToId, goToStage, scroller } from '@/lib/scroll';
 import { useShop } from '@/lib/store';
 
 export function Header() {
@@ -42,6 +42,14 @@ export function Header() {
           <span className="mx-1.5 text-dim">/</span>06
           <span className="ml-3 text-fg">{STAGES[stage].name}</span>
         </span>
+        <button
+          type="button"
+          onClick={() => goToId('asistente')}
+          className="label pointer-events-auto rounded-full border border-[#00A884]/60 bg-ink/60 px-3.5 py-2.5 text-fg backdrop-blur-md transition-colors hover:border-[#00A884] hover:text-[#25D366] cursor-pointer"
+        >
+          <span className="sm:hidden">Chat</span>
+          <span className="hidden sm:inline">Probar asistente</span>
+        </button>
         <button
           type="button"
           onClick={() => goToStage(5)}
