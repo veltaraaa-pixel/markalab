@@ -4,6 +4,7 @@ import Encabezado from '@/components/marco/Encabezado'
 import Pie from '@/components/marco/Pie'
 import { archivo, mono } from './fuentes'
 import OcultarEnInicio from '@/components/layout/OcultarEnInicio'
+import OcultarEnMaison from '@/components/layout/OcultarEnMaison'
 import WhatsAppBoton from '@/components/layout/WhatsAppBoton'
 import KalaWidget from '@/components/chat/KalaWidget'
 import { Analytics } from '@vercel/analytics/next'
@@ -85,8 +86,10 @@ export default function RootLayout({
         <OcultarEnInicio>
           <Pie />
         </OcultarEnInicio>
-        <WhatsAppBoton />
-        <KalaWidget />
+        <OcultarEnMaison>
+          <WhatsAppBoton />
+          <KalaWidget />
+        </OcultarEnMaison>
         {/* Vercel Web Analytics: visitas y páginas vistas (se activa en el panel de Vercel) */}
         <Analytics />
       </body>
