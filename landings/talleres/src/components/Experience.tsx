@@ -19,6 +19,7 @@ import { Header, StageRail } from '@/components/ui/Chrome';
 import { Hotspots } from '@/components/ui/Hotspots';
 import { Preloader } from '@/components/ui/Preloader';
 import { Autorizacion, Calidad, Diagnostico, Entrega, Hero, Soluciones } from '@/components/sections/Sections';
+import { AsistenteDemo } from '@/components/sections/AsistenteDemo';
 import { measure, onScroll, scroller } from '@/lib/scroll';
 import { live, useShop } from '@/lib/store';
 
@@ -131,6 +132,8 @@ export function Experience() {
         <Soluciones />
         <Calidad />
         <Entrega />
+        {/* v2.6 · 07 Pruébalo: demo del asistente de WhatsApp (fuera de la coreografía del coche) */}
+        <AsistenteDemo />
       </main>
       <Preloader />
     </>

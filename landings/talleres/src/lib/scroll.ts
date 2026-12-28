@@ -62,3 +62,11 @@ export function goToStage(i: number) {
   if (scroller.lenis) scroller.lenis.scrollTo(y, { duration: 1.6 });
   else window.scrollTo({ top: y, behavior: 'smooth' });
 }
+
+/** v2.6 · Lleva a una sección que no es etapa (por ejemplo, la demo del asistente). */
+export function goToId(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (scroller.lenis) scroller.lenis.scrollTo(el, { duration: 1.6 });
+  else el.scrollIntoView({ behavior: 'smooth' });
+}
