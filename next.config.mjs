@@ -45,7 +45,18 @@ const nextConfig = {
   },
 
   async rewrites() {
-    return [{ source: '/talleres', destination: '/talleres/index.html' }]
+    // v9.7 · Maison Noir (landing de barbería) es otra app de Vercel (Root Directory: landings/maison-noir,
+    // con NEXT_PUBLIC_BASE_PATH=/maison-noir). Aquí se sirve dentro del dominio: www.markalab.com.mx/maison-noir
+    const maison = (process.env.MAISON_NOIR_URL || '').replace(/\/$/, '')
+    return [
+      { source: '/talleres', destination: '/talleres/index.html' },
+      ...(maison
+        ? [
+            { source: '/maison-noir', destination: `${maison}/maison-noir` },
+            { source: '/maison-noir/:path*', destination: `${maison}/maison-noir/:path*` },
+          ]
+        : []),
+    ]
   },
 }
 
